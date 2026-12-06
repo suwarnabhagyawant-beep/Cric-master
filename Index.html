@@ -1,0 +1,150 @@
+!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cric Master</title>
+<style>
+body {
+  background:#071b16;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  padding:15px;
+}
+.card {
+  background:#123c2d;
+  padding:22px;
+  border-radius:20px;
+  margin-top:25px;
+}
+h1,h2 {color:#f5d547}
+button {
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border:0;
+  border-radius:10px;
+  background:#f5d547;
+  font-size:16px;
+  font-weight:bold;
+}
+input {
+  padding:13px;
+  width:90%;
+  border-radius:8px;
+  border:0;
+  margin:10px 0;
+}
+li {
+  text-align:left;
+  padding:10px;
+  border-bottom:1px solid #426957;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>🏏 CRIC MASTER</h1>
+<p>Play • Learn • Become a Champion</p>
+
+<input id="player" placeholder="Enter your player name">
+
+<button onclick="startQuiz()">START QUIZ</button>
+<button onclick="showBoard()">🏆 LEADERBOARD</button>
+
+<h2 id="question"></h2>
+<div id="options"></div>
+<p id="result"></p>
+<button id="next" style="display:none" onclick="nextQuestion()">NEXT</button>
+
+<h2>🏆 TOP PLAYERS</h2>
+<ol id="board"></ol>
+</div>
+
+<script>
+const questions = [
+["Who won the 2024 T20 World Cup?",["India","Australia","England","Pakistan"],0],
+["Who is Captain Cool?",["Virat","Dhoni","Rohit","Gill"],1],
+["How many players are in a cricket team?",["9","10","11","12"],2],
+["Who won the 2023 ODI World Cup?",["India","Australia","England","NZ"],1],
+["How many runs for a six?",["4","5","6","3"],2]
+];
+
+let index=0,score=0,answered=false;
+
+function startQuiz(){
+ if(!document.getElementById("player").value.trim()){
+  alert("Enter your name first!");
+  return;
+ }
+ index=0;score=0;
+ showQuestion();
+}
+
+function showQuestion(){
+ answered=false;
+ document.getElementById("question").innerText=questions[index][0];
+ document.getElementById("result").innerText="";
+ document.getElementById("next").style.display="none";
+ document.getElementById("options").innerHTML="";
+ questions[index][1].forEach((a,i)=>{
+  let b=document.createElement("button");
+  b.innerText=a;
+  b.onclick=()=>check(i);
+  document.getElementById("options").appendChild(b);
+ });
+}
+
+function check(choice){
+ if(answered)return;
+ answered=true;
+ if(choice===questions[index][2]){
+  score+=10;
+  document.getElementById("result").innerText="Correct! +10 🎉";
+ }else{
+  document.getElementById("result").innerText="Wrong answer!";
+ }
+ document.getElementById("options").innerHTML="";
+ document.getElementById("next").style.display="block";
+ document.getElementById("next").innerText=
+ index===questions.length-1?"FINISH":"NEXT QUESTION";
+}
+
+function nextQuestion(){
+ index++;
+ if(index<questions.length){
+  showQuestion();
+ }else{
+  saveScore();
+  document.getElementById("question").innerText="Quiz Completed!";
+  document.getElementById("result").innerText="Your Score: "+score+"/50";
+  document.getElementById("options").innerHTML="";
+  document.getElementById("next").style.display="none";
+  showBoard();
+ }
+}
+
+function saveScore(){
+ let players=JSON.parse(localStorage.getItem("cricPlayers")||"[]");
+ players.push({
+  name:document.getElementById("player").value.trim(),
+  score:score
+ });
+ players.sort((a,b)=>b.score-a.score);
+ localStorage.setItem("cricPlayers",JSON.stringify(players.slice(0,10)));
+}
+
+function showBoard(){
+ let players=JSON.parse(localStorage.getItem("cricPlayers")||"[]");
+ document.getElementById("board").innerHTML="";
+ players.forEach(p=>{
+  let li=document.createElement("li");
+  li.innerText=p.name+" — "+p.score+" points";
+  document.getElementById("board").appendChild(li);
+ });
+}
+showBoard();
+</script>
+</body>
+</html>
