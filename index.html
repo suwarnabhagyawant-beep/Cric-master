@@ -3,6 +3,7 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cric Master</title>
+  <link rel="manifest" href="manifest.json">
 <style>
 body {
   background:#071b16;
@@ -145,6 +146,7 @@ function showBoard(){
  });
 }
 showBoard();
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
 </html>
